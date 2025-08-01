@@ -1,0 +1,86 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Cloudformation template for creation of Ec2 instance
+
+Parameters:
+  MyEc2InstanceName:
+    Description: Name of the EC2 instance
+    Type: String
+    Default: cloudforma-ubu-ec2
+  MyImageId:
+    Description: AMI ID for the EC2 instance
+    Type: String
+    Default: ami-xxxxxxxxxxxxxxxxx
+  MyInstanceType:
+    Description: Instance type for the EC2 instance
+    Type: String
+    Default: t2.micro
+  MyVpcId:
+    Description: VPC ID where the EC2 instance will be created
+    Type: String
+    Default: vpc-xxxxxxxxxxxxxxxxx
+  MyKeyPairName:
+    Description: Name of the EC2 Key Pair for SSH access
+    Type: AWS::EC2::KeyPair::KeyName
+    Default: xxxxxx-keypair
+  MySubnetId:
+    Description: public subnet ID where the EC2 instance will be created
+    Type: AWS::EC2::Subnet::Id
+    Default: subnet-xxxxxxxxxxxxxxxxx
+
+  # MyEc2InstanceSecurityGroup:
+  #   Description: Security group for the EC2 instance
+  #   Type: String
+  #   Default: sg-0c1b2d3e4f5g6h7i8
+
+Resources:
+  MyEc2Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref MyImageId
+      InstanceType: !Ref MyInstanceType
+      KeyName: !Ref MyKeyPairName
+      SubnetId: !Ref MySubnetId
+      SecurityGroupIds:
+        - !Ref MyEc2InstanceSecurityGroup
+      Tags:
+        - Key: Name
+          Value: !Ref MyEc2InstanceName
+
+  MyEc2InstanceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow SSH access
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+          Description: Allow SSH access from anywhere
+        - IpProtocol: icmp
+          FromPort: 8
+          ToPort: -1
+          CidrIp: 0.0.0.0/0
+          Description: Allow ICMP traffic from anywhere
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+          Description: Allow HTTPS traffic from anywhere
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+          Description: Allow HTTP traffic from anywhere
+      Tags:
+        - Key: jss
+          Value: Just Another Ec2 sg
+      VpcId: !Ref MyVpcId
+
+Outputs:
+  MyEc2InstanceID:
+    Description: The ID of the EC2 instance
+    Value: !Ref MyEc2Instance
+  MyEc2InstancePublicIP:
+    Description: The public IP address of the EC2 instance
+    Value: !GetAtt MyEc2Instance.PublicIp

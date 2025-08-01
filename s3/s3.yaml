@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CloudFormation template to create an S3 bucket with versioning enabled
+
+Parameters:
+  MyBucketName:
+    Description: The name of the S3 bucket
+    Type: String
+    Default: s3-cloudformation-iii
+  Principal:
+    Description: The IAM role that will have access to the S3 bucket
+    Type: String
+    Default: arn:aws:iam::593793021850:role/Cforma-s3-ALL
+
+Resources:
+  MyS3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref MyBucketName
+      # VersioningConfiguration:
+      #   Status: Enabled | Disabled
+      # websiteConfiguration:
+      #   IndexDocument: index.html
+
+  s3BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MyS3Bucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref Principal
+            Action:
+              - s3:GetObject
+              - s3:ListBucket
+            Resource:
+              - !Sub arn:aws:s3:::${MyS3Bucket}
+              - !Sub arn:aws:s3:::${MyS3Bucket}/*
+
+Outputs:
+  MyS3BucketName:
+    Description: Information about the value
+    Value: !Ref MyS3Bucket
